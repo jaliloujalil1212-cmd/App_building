@@ -29,7 +29,7 @@ jobs:
             git zip unzip openjdk-17-jdk \
             python3-pip autoconf libtool pkg-config \
             zlib1g-dev libncurses5-dev libncursesw5-dev \
-            libtinfo5 libffi-dev libssl-dev cmake
+            libffi-dev libssl-dev cmake
 
       - name: Install Buildozer and Cython
         run: |

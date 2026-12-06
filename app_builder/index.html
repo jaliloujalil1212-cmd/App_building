@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BDZ Cloud App Builder</title>
+  <style>
+    :root {
+      --bg: #050b14;
+      --card: #0b1628;
+      --neon-blue: #00e5ff;
+      --neon-green: #00ff88;
+      --text: #e6f7ff;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; background: radial-gradient(circle at top, #0c223d, var(--bg));
+      color: var(--text); display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .container {
+      width: 100%; max-width: 440px; background: var(--card);
+      border: 1.5px solid var(--neon-blue); border-radius: 20px; padding: 22px;
+      box-shadow: 0 0 25px rgba(0, 229, 255, 0.25), inset 0 0 15px rgba(0, 255, 136, 0.08);
+      animation: pulseGlow 3s infinite alternate;
+    }
+    @keyframes pulseGlow {
+      from { box-shadow: 0 0 18px rgba(0, 229, 255, 0.25); }
+      to { box-shadow: 0 0 32px rgba(0, 255, 136, 0.4); }
+    }
+    h1 {
+      margin: 0 0 6px; text-align: center; font-size: 1.45rem;
+      background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    p.sub { margin: 0 0 18px; text-align: center; font-size: 0.85rem; color: #94b8d0; }
+    .settings-toggle {
+      width: 100%; background: rgba(0, 229, 255, 0.08); color: var(--neon-blue);
+      border: 1px dashed var(--neon-blue); border-radius: 10px; padding: 8px;
+      cursor: pointer; margin-bottom: 14px; font-weight: 600;
+    }
+    .settings-box { display: none; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .settings-box.open { display: flex; }
+    input {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #1e3a5f;
+      background: #06101e; color: #fff; outline: none; font-size: 0.9rem;
+    }
+    input:focus { border-color: var(--neon-green); }
+    .btn-save {
+      background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
+      color: #031018; border: none; border-radius: 10px; padding: 10px; font-weight: 700; cursor: pointer;
+    }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+    .build-btn {
+      padding: 18px 10px; border-radius: 16px; border: 2px solid; background: #071324;
+      color: #fff; font-size: 1.05rem; font-weight: 800; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 6px; transition: 0.2s;
+    }
+    .build-btn.apk { border-color: var(--neon-green); box-shadow: 0 0 14px rgba(0, 255, 136, 0.25); }
+    .build-btn.exe { border-color: var(--neon-blue); box-shadow: 0 0 14px rgba(0, 229, 255, 0.25); }
+    .build-btn:active { transform: scale(0.97); }
+    .flask-wrap {
+      margin-top: 22px; display: none; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .flask {
+      width: 100%; height: 34px; background: #06101e; border-radius: 999px;
+      border: 1.5px solid var(--neon-blue); overflow: hidden; position: relative;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+    }
+    .flask-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
+      box-shadow: 0 0 16px var(--neon-green); transition: width 0.5s ease;
+    }
+    .flask-pct {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.9rem; color: #fff; text-shadow: 0 1px 4px #000;
+    }
+    .status { font-size: 0.85rem; color: #a7d8f0; text-align: center; }
+    .download-btn {
+      display: none; width: 100%; margin-top: 12px; padding: 14px; border-radius: 12px;
+      border: none; background: linear-gradient(90deg, var(--neon-green), var(--neon-blue));
+      color: #021218; font-weight: 800; font-size: 1rem; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>مُنشئ التطبيقات السحابي</h1>
+    <p class="sub">اختر نوع البناء وحدد ملف الكود من هاتفك</p>
+
+    <button class="settings-toggle" onclick="toggleSettings()">⚙️ إعدادات الربط (تُحفظ مرة واحدة)</button>
+    <div class="settings-box" id="settingsBox">
+      <input id="ghUser" placeholder="اسم مستخدم GitHub (مثال: jaliloujalil1212-cmd)" />
+      <input id="ghRepo" placeholder="اسم مستودع البناء (مثال: app-builder-engine)" />
+      <input id="ghToken" type="password" placeholder="رمز GitHub Token (صلاحية repo + workflow)" />
+      <button class="btn-save" onclick="saveSettings()">حفظ الإعدادات</button>
+    </div>
+
+    <input type="file" id="codePicker" accept=".zip,.py,.html" style="display:none" onchange="handleFilePicked(event)" />
+
+    <div class="actions">
+      <button class="build-btn apk" onclick="startPick('apk')">
+        <span>📱</span>
+        <span>بناء APK</span>
+      </button>
+      <button class="build-btn exe" onclick="startPick('exe')">
+        <span>💻</span>
+        <span>بناء EXE</span>
+      </button>
+    </div>
+
+    <div class="flask-wrap" id="flaskWrap">
+      <div class="flask">
+        <div class="flask-fill" id="flaskFill"></div>
+        <div class="flask-pct" id="flaskPct">0%</div>
+      </div>
+      <div class="status" id="statusText">في انتظار اختيار الملف...</div>
+      <button class="download-btn" id="saveOutBtn" onclick="saveOutputToFolder()">📂 تحديد مجلد الحفظ وتنزيل التطبيق</button>
+    </div>
+  </div>
+
+  <script>
+    let currentTarget = 'apk';
+    let builtBlob = null;
+    let builtFilename = 'app_output.apk';
+
+    window.onload = () => {
+      document.getElementById('ghUser').value = localStorage.getItem('ghUser') || 'jaliloujalil1212-cmd';
+      document.getElementById('ghRepo').value = localStorage.getItem('ghRepo') || 'app-builder-engine';
+      document.getElementById('ghToken').value = localStorage.getItem('ghToken') || '';
+    };
+
+    function toggleSettings() {
+      document.getElementById('settingsBox').classList.toggle('open');
+    }
+
+    function saveSettings() {
+      localStorage.setItem('ghUser', document.getElementById('ghUser').value.trim());
+      localStorage.setItem('ghRepo', document.getElementById('ghRepo').value.trim());
+      localStorage.setItem('ghToken', document.getElementById('ghToken').value.trim());
+      alert('تم حفظ الإعدادات بنجاح!');
+      toggleSettings();
+    }
+
+    function setProgress(pct, msg) {
+      document.getElementById('flaskWrap').style.display = 'flex';
+      document.getElementById('flaskFill').style.width = pct + '%';
+      document.getElementById('flaskPct').innerText = pct + '%';
+      document.getElementById('statusText').innerText = msg;
+    }
+
+    function startPick(target) {
+      currentTarget = target;
+      const token = localStorage.getItem('ghToken');
+      if (!token) {
+        alert('يرجى إدخال رمز GitHub Token في الإعدادات أولاً.');
+        document.getElementById('settingsBox').classList.add('open');
+        return;
+      }
+      document.getElementById('saveOutBtn').style.display = 'none';
+      document.getElementById('codePicker').click();
+    }
+
+    async function handleFilePicked(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const user = localStorage.getItem('ghUser');
+      const repo = localStorage.getItem('ghRepo');
+      const token = localStorage.getItem('ghToken');
+
+      setProgress(15, `جاري تجهيز الملف (${file.name})...`);
+      const base64Content = await toBase64(file);
+
+      try {
+        setProgress(35, `جاري رفع الكود وتشغيل بناء ${currentTarget.toUpperCase()}...`);
+        const uploadPath = `uploads/${Date.now()}_${file.name}`;
+        await githubPutFile(user, repo, token, uploadPath, base64Content, `Upload ${file.name} for ${currentTarget}`);
+
+        setProgress(55, 'تم بدء البناء السحابي... جاري المتابعة');
+        await pollWorkflow(user, repo, token);
+      } catch (err) {
+        setProgress(0, 'حدث خطأ: ' + err.message);
+      }
+    }
+
+    function toBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function githubPutFile(user, repo, token, path, contentB64, message) {
+      const url = `https://api.github.com/repos/${user}/${repo}/contents/${path}`;
+      const res = await fetch(url, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ message, content: contentB64 })
+      });
+      if (!res.ok) throw new Error('فشل الرفع إلى GitHub تأكد من اسم المستودع والرمز');
+      return res.json();
+    }
+
+    async function pollWorkflow(user, repo, token) {
+      let pct = 60;
+      for (let i = 0; i < 40; i++) {
+        await new Promise(r => setTimeout(r, 5000));
+        const res = await fetch(`https://api.github.com/repos/${user}/${repo}/actions/runs?per_page=1`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        const run = data.workflow_runs && data.workflow_runs[0];
+        if (!run) continue;
+
+        if (run.status === 'completed') {
+          if (run.conclusion === 'success') {
+            setProgress(95, 'اكتمل البناء! جاري جلب الملف النهائي...');
+            const artRes = await fetch(run.artifacts_url, {
+              headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const artData = await artRes.json();
+            if (artData.artifacts && artData.artifacts.length > 0) {
+              const art = artData.artifacts[0];
+              const zipRes = await fetch(art.archive_download_url, {
+                headers: { 'Authorization': `Bearer ${token}` }
+              });
+              builtBlob = await zipRes.blob();
+              builtFilename = `${art.name}.zip`;
+              setProgress(100, 'تم البناء بنجاح 100%! اختر مكان الحفظ الآن.');
+              document.getElementById('saveOutBtn').style.display = 'block';
+              return;
+            }
+          } else {
+            setProgress(100, 'فشل البناء في السحابة. راجع سجل الأخطاء.');
+            return;
+          }
+        } else {
+          pct = Math.min(90, pct + 3);
+          setProgress(pct, 'جاري تجميع وبناء التطبيق في السحابة...');
+        }
+      }
+    }
+
+    async function saveOutputToFolder() {
+      if (!builtBlob) return;
+      if ('showSaveFilePicker' in window) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: builtFilename
+          });
+          const writable = await handle.createWritable();
+          await writable.write(builtBlob);
+          await writable.close();
+          alert('تم حفظ التطبيق في المجلد الذي اخترته!');
+          return;
+        } catch (e) {}
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(builtBlob);
+      a.download = builtFilename;
+      a.click();
+    }
+  </script>
+</body>
+</html>

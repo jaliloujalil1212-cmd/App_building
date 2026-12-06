@@ -26,7 +26,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            git zip unzip openjdk-17-jdk \
+            git zip unzip openjdk-17-jdk wget \
             python3-pip autoconf libtool pkg-config \
             zlib1g-dev libncurses5-dev libncursesw5-dev \
             libffi-dev libssl-dev cmake
@@ -36,23 +36,17 @@ jobs:
           python -m pip install --upgrade pip wheel setuptools
           pip install cython==0.29.36 buildozer
 
-      - name: Ensure buildozer.spec uses stable API 33 and build-tools 33.0.2
+      - name: Pre-install Android SDK API 33 and Build-Tools 33.0.2
         run: |
-          python3 -c '
-          p = "buildozer.spec"
-          with open(p, "r", encoding="utf-8", errors="ignore") as f:
-              txt = f.read()
-          import re
-          txt = re.sub(r"(?m)^#?\s*android\.api\s*=.*$", "android.api = 33", txt)
-          txt = re.sub(r"(?m)^#?\s*android\.minapi\s*=.*$", "android.minapi = 21", txt)
-          txt = re.sub(r"(?m)^#?\s*android\.build_tools_version\s*=.*$", "android.build_tools_version = 33.0.2", txt)
-          txt = re.sub(r"(?m)^#?\s*android\.accept_sdk_license\s*=.*$", "android.accept_sdk_license = True", txt)
-          if "android.build_tools_version" not in txt:
-              txt += "\nandroid.build_tools_version = 33.0.2\n"
-          with open(p, "w", encoding="utf-8") as f:
-              f.write(txt)
-          '
-          grep -E "android\.(api|minapi|build_tools_version|accept_sdk_license)" buildozer.spec
+          SDK_ROOT="/home/runner/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK_ROOT/cmdline-tools"
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdline-tools.zip
+          unzip -q /tmp/cmdline-tools.zip -d "$SDK_ROOT/cmdline-tools"
+          mv "$SDK_ROOT/cmdline-tools/cmdline-tools" "$SDK_ROOT/cmdline-tools/latest"
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" \
+            "platform-tools" \
+            "platforms;android-33" \
+            "build-tools;33.0.2"
 
       - name: Build Android APK
         env:

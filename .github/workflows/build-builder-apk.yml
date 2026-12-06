@@ -42,7 +42,7 @@ jobs:
           export ANDROID_HOME=/usr/local/lib/android/sdk
           export ANDROID_SDK_ROOT=/usr/local/lib/android/sdk
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
-          cordova create builder_app com.bdz.appbuilder "BDZ Local Builder"
+          cordova create builder_app com.bdz.appbuilder "BDZ App Builder"
           cp app_builder/index.html builder_app/www/index.html
           cd builder_app
           cordova platform add android@13

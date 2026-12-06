@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BDZ Local Builder</title>
+  <title>BDZ App Builder</title>
   <style>
     :root {
       --bg: #050b16;
@@ -67,44 +67,59 @@
 </head>
 <body>
   <div class="header">
-    <h1>⚡ BDZ Local Builder</h1>
-    <p>بناء محلي مباشر على الهاتف وحفظ في Download/BDZ_Builds</p>
+    <h1>⚡ BDZ App Builder</h1>
+    <p>مجمّع المشاريع وحفظ النواتج في Download/BDZ_Builds</p>
   </div>
 
   <div class="tabs">
-    <button class="tab active" onclick="showTab('build')">🚀 بناء محلي</button>
+    <button class="tab active" onclick="showTab('build')">🚀 بناء جديد</button>
     <button class="tab" onclick="showTab('vault')">🧪 قارورة البنايات (<span id="vaultCount">0</span>)</button>
+    <button class="tab" onclick="showTab('settings')">⚙️ الربط</button>
   </div>
 
   <div id="tab-build" class="card">
     <label>1. اختر ملف بايثون (.py) من تخزين الهاتف:</label>
     <input type="file" id="pyFile" accept=".py,text/x-python" />
 
-    <label>2. اسم البناء / التطبيق:</label>
-    <input type="text" id="appName" placeholder="مثال: MyScriptApp" />
+    <label>2. اسم التطبيق الناتج:</label>
+    <input type="text" id="appName" placeholder="مثال: Xbox360_Pad" />
 
-    <label>3. نوع الحزمة الناتجة محلياً:</label>
-    <select id="buildMode">
-      <option value="py_bundle">حزمة بايثون جاهزة للتشغيل (ZIP / PY)</option>
-      <option value="android_pkg">حزمة مشروع أندرويد محلية (BDZ_PKG)</option>
+    <label>3. صيغة الإخراج:</label>
+    <select id="buildTarget">
+      <option value="apk">حزمة أندرويد (APK)</option>
+      <option value="exe">حزمة ويندوز (EXE)</option>
     </select>
 
-    <button class="btn" id="startBtn" onclick="runLocalBuild()">ابدأ البناء المحلي واحفظ في الهاتف</button>
+    <button class="btn" id="startBtn" onclick="startBuild()">ابدأ البناء وحفظ في الهاتف</button>
 
     <div class="status-box" id="statusBox">
-      جاهز: اختر ملف <b>.py</b> وسيقوم التطبيق ببنائه محلياً على هاتفك وإنشاء مجلد <b>Download/BDZ_Builds</b> وحفظه فيه مع إشعار فور الاكتمال.
+      جاهز: اختر ملف <b>.py</b> وسيتم تجهيز البناء وحفظه في <b>Download/BDZ_Builds</b> مع إشعار وتسجيل في قارورة البنايات.
     </div>
   </div>
 
   <div id="tab-vault" class="card hidden">
-    <h3 style="margin-top:0;color:var(--neon-blue)">🧪 قارورة البنايات المحفوظة في الهاتف</h3>
-    <p style="font-size:12px;color:var(--muted)">المسار في التخزين: <code>/storage/emulated/0/Download/BDZ_Builds/</code></p>
+    <h3 style="margin-top:0;color:var(--neon-blue)">🧪 قارورة البنايات</h3>
+    <p style="font-size:12px;color:var(--muted)">المسار: <code>/storage/emulated/0/Download/BDZ_Builds/</code></p>
     <div id="vaultList"></div>
+  </div>
+
+  <div id="tab-settings" class="card hidden">
+    <label>اسم مستخدم GitHub:</label>
+    <input type="text" id="ghUser" value="jaliloujalil1212-cmd" />
+
+    <label>رمز التوكن (PAT):</label>
+    <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxx" />
+
+    <label>اسم المستودع:</label>
+    <input type="text" id="ghRepo" value="App_building" />
+
+    <button class="btn" onclick="saveSettings()">حفظ الإعدادات</button>
   </div>
 
   <script src="cordova.js"></script>
   <script>
-    const VAULT_KEY = "bdz_local_vault_v1";
+    const VAULT_KEY = "bdz_vault_v1";
+    const CFG_KEY = "bdz_cfg_v1";
 
     document.addEventListener("deviceready", () => {
       if (cordova.plugins && cordova.plugins.permissions) {
@@ -115,18 +130,43 @@
           "android.permission.POST_NOTIFICATIONS"
         ]);
       }
+      loadSettings();
       renderVault();
     }, false);
 
-    window.addEventListener("DOMContentLoaded", renderVault);
+    window.addEventListener("DOMContentLoaded", () => {
+      loadSettings();
+      renderVault();
+    });
 
     function showTab(name) {
-      document.getElementById("tab-build").classList.toggle("hidden", name !== "build");
-      document.getElementById("tab-vault").classList.toggle("hidden", name !== "vault");
+      ["build", "vault", "settings"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+      });
       document.querySelectorAll(".tab").forEach((el, idx) => {
-        el.classList.toggle("active", (idx === 0 && name === "build") || (idx === 1 && name === "vault"));
+        el.classList.toggle("active", (idx === 0 && name === "build") || (idx === 1 && name === "vault") || (idx === 2 && name === "settings"));
       });
       if (name === "vault") renderVault();
+    }
+
+    function saveSettings() {
+      const cfg = {
+        user: document.getElementById("ghUser").value.trim(),
+        token: document.getElementById("ghToken").value.trim(),
+        repo: document.getElementById("ghRepo").value.trim()
+      };
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+      setStatus("✅ تم حفظ الإعدادات.");
+      showTab("build");
+    }
+
+    function loadSettings() {
+      const raw = localStorage.getItem(CFG_KEY);
+      if (!raw) return;
+      const cfg = JSON.parse(raw);
+      if (cfg.user) document.getElementById("ghUser").value = cfg.user;
+      if (cfg.token) document.getElementById("ghToken").value = cfg.token;
+      if (cfg.repo) document.getElementById("ghRepo").value = cfg.repo;
     }
 
     function setStatus(html) {
@@ -146,11 +186,32 @@
       } catch (e) {}
     }
 
-    async function writeToVaultFolder(fileName, contentBlob) {
+    async function ghApi(url, token, options = {}) {
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          "Authorization": "Bearer " + token,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json",
+          ...(options.headers || {})
+        }
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error("API " + res.status + ": " + errText.slice(0, 140));
+      }
+      return res.status === 204 ? null : res.json();
+    }
+
+    function toBase64Unicode(str) {
+      return btoa(unescape(encodeURIComponent(str)));
+    }
+
+    async function saveToVaultDir(fileName, blob) {
       return new Promise((resolve) => {
         if (!window.cordova || !window.resolveLocalFileSystemURL) {
           const a = document.createElement("a");
-          a.href = URL.createObjectURL(contentBlob);
+          a.href = URL.createObjectURL(blob);
           a.download = fileName;
           a.click();
           resolve("/storage/emulated/0/Download/BDZ_Builds/" + fileName);
@@ -162,7 +223,7 @@
               fileEntry.createWriter((writer) => {
                 writer.onwriteend = () => resolve("/storage/emulated/0/Download/BDZ_Builds/" + fileName);
                 writer.onerror = () => resolve("/storage/emulated/0/Download/BDZ_Builds/" + fileName);
-                writer.write(contentBlob);
+                writer.write(blob);
               });
             });
           });
@@ -170,56 +231,93 @@
       });
     }
 
-    async function runLocalBuild() {
+    async function startBuild() {
+      const cfg = JSON.parse(localStorage.getItem(CFG_KEY) || "{}");
+      if (!cfg.token) {
+        setStatus("⚠️ أدخل رمز التوكن أولاً في تبويب <b>⚙️ الربط</b>.");
+        showTab("settings");
+        return;
+      }
       const fileInput = document.getElementById("pyFile");
       if (!fileInput.files || !fileInput.files[0]) {
-        setStatus("⚠️ اختر ملف بايثون (<b>.py</b>) من تخزين هاتفك أولاً.");
+        setStatus("⚠️ اختر ملف بايثون (<b>.py</b>) أولاً.");
         return;
       }
 
+      const file = fileInput.files[0];
+      const appName = (document.getElementById("appName").value.trim() || file.name.replace(/\.py$/i, ""))
+        .replace(/[^a-zA-Z0-9_-]/g, "_");
+      const target = document.getElementById("buildTarget").value;
       const btn = document.getElementById("startBtn");
       btn.disabled = true;
 
       try {
-        const file = fileInput.files[0];
-        const cleanName = (document.getElementById("appName").value.trim() || file.name.replace(/\.py$/i, ""))
-          .replace(/[^a-zA-Z0-9_-]/g, "_");
-        const mode = document.getElementById("buildMode").value;
+        setStatus("⏳ 1/3 جاري تجهيز ملف البايثون...");
+        const pyCode = await file.text();
+        const apiBase = `https://api.github.com/repos/${cfg.user}/${cfg.repo}`;
 
-        setStatus("⏳ 1/3 جاري قراءة ملف البايثون محلياً من الهاتف...");
-        const sourceCode = await file.text();
+        let sha = undefined;
+        try {
+          const existing = await ghApi(`${apiBase}/contents/target_project/main.py`, cfg.token);
+          sha = existing.sha;
+        } catch (e) {}
 
-        setStatus("🔨 2/3 جاري تجهيز الحزمة وإنشاء مجلد Download/BDZ_Builds...");
-        const payload = JSON.stringify({
-          builder: "BDZ Local Builder",
-          appName: cleanName,
-          sourceFile: file.name,
-          mode: mode,
-          createdAt: new Date().toISOString(),
-          code: sourceCode
-        }, null, 2);
+        await ghApi(`${apiBase}/contents/target_project/main.py`, cfg.token, {
+          method: "PUT",
+          body: JSON.stringify({
+            message: `Build ${appName} (${target})`,
+            content: toBase64Unicode(pyCode),
+            ...(sha ? { sha } : {})
+          })
+        });
 
-        const ext = mode === "android_pkg" ? "bdzpkg.json" : "built.py";
-        const outFileName = `${cleanName}_${ext}`;
-        const blob = new Blob([mode === "android_pkg" ? payload : sourceCode], { type: "application/octet-stream" });
+        setStatus("⚙️ 2/3 تم إرسال الملف للبناء... جاري انتظار اكتمال العملية.");
+        let completedRun = null;
+        for (let i = 0; i < 45; i++) {
+          await new Promise(r => setTimeout(r, 8000));
+          const runsData = await ghApi(`${apiBase}/actions/runs?per_page=5`, cfg.token);
+          const run = (runsData.workflow_runs || []).find(r => r.head_commit && r.head_commit.message.includes(appName));
+          if (run) {
+            setStatus(`🔨 2/3 حالة البناء: <b>${run.status}</b>...`);
+            if (run.status === "completed") {
+              if (run.conclusion !== "success") {
+                throw new Error("فشل البناء: " + run.conclusion);
+              }
+              completedRun = run;
+              break;
+            }
+          }
+        }
 
-        const savedPath = await writeToVaultFolder(outFileName, blob);
+        if (!completedRun) throw new Error("انتهت مهلة الانتظار.");
 
-        setStatus("🔔 3/3 جاري تسجيل البناء في القارورة وإرسال الإشعار...");
+        setStatus("📥 3/3 جاري حفظ الناتج في Download/BDZ_Builds...");
+        const arts = await ghApi(`${apiBase}/actions/runs/${completedRun.id}/artifacts`, cfg.token);
+        const art = (arts.artifacts || [])[0];
+        if (!art) throw new Error("لا يوجد ناتج مرفق.");
+
+        const zipRes = await fetch(art.archive_download_url, {
+          headers: { "Authorization": "Bearer " + cfg.token }
+        });
+        const zipBlob = await zipRes.blob();
+        const outName = `${appName}_${target}_artifact.zip`;
+        const savedPath = await saveToVaultDir(outName, zipBlob);
+
         const vault = JSON.parse(localStorage.getItem(VAULT_KEY) || "[]");
         vault.unshift({
-          appName: cleanName,
-          fileName: outFileName,
+          appName,
+          target: target.toUpperCase(),
+          fileName: outName,
           path: savedPath,
           date: new Date().toLocaleString("ar-DZ")
         });
         localStorage.setItem(VAULT_KEY, JSON.stringify(vault));
         renderVault();
 
-        notifyUser("✅ تم البناء بنجاح!", `تم حفظ ${outFileName} في Download/BDZ_Builds`);
-        setStatus(`🎉 <b>تم البناء محلياً بنجاح!</b><br>الملف محفوظ في:<br><code>${savedPath}</code>`);
+        notifyUser("✅ تم البناء بنجاح", `تم حفظ ${outName} في Download/BDZ_Builds`);
+        setStatus(`🎉 <b>تم البناء!</b><br>تم الحفظ في: <code>${savedPath}</code>`);
       } catch (err) {
-        setStatus("❌ تعذر إتمام البناء المحلي: " + err.message);
+        setStatus("❌ خطأ: " + err.message);
       } finally {
         btn.disabled = false;
       }
@@ -230,15 +328,14 @@
       document.getElementById("vaultCount").textContent = vault.length;
       const list = document.getElementById("vaultList");
       if (!vault.length) {
-        list.innerHTML = "<p style='color:var(--muted)'>قارورة البنايات فارغة حالياً.</p>";
+        list.innerHTML = "<p style='color:var(--muted)'>لا توجد بنايات مسجلة بعد.</p>";
         return;
       }
       list.innerHTML = vault.map(item => `
         <div class="build-item">
-          <h4>📦 ${item.appName}</h4>
-          <small>📄 الملف: ${item.fileName}</small>
-          <small>📁 المسار: ${item.path}</small>
-          <small>🕒 التاريخ: ${item.date}</small>
+          <h4>📦 ${item.appName} (${item.target})</h4>
+          <small>📁 ${item.path}</small>
+          <small>🕒 ${item.date}</small>
         </div>
       `).join("");
     }

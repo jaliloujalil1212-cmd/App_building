@@ -6,9 +6,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  build_android_builder_app:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -38,15 +37,18 @@ jobs:
       - name: Install Cordova
         run: npm install -g cordova
 
-      - name: Create Cordova project & inject UI
+      - name: Create Cordova project with Storage & Notifications
         run: |
           export ANDROID_HOME=/usr/local/lib/android/sdk
           export ANDROID_SDK_ROOT=/usr/local/lib/android/sdk
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
-          cordova create builder_app com.bdz.appbuilder "BDZ App Builder"
+          cordova create builder_app com.bdz.appbuilder "BDZ Local Builder"
           cp app_builder/index.html builder_app/www/index.html
           cd builder_app
           cordova platform add android@13
+          cordova plugin add cordova-plugin-file
+          cordova plugin add cordova-plugin-android-permissions
+          cordova plugin add cordova-plugin-local-notification
 
       - name: Build APK
         run: |

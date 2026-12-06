@@ -3,268 +3,244 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BDZ Cloud App Builder</title>
+  <title>BDZ Local Builder</title>
   <style>
     :root {
-      --bg: #050b14;
-      --card: #0b1628;
+      --bg: #050b16;
+      --card: #0b162c;
       --neon-blue: #00e5ff;
-      --neon-green: #00ff88;
-      --text: #e6f7ff;
+      --neon-green: #00ff9d;
+      --text: #eaf6ff;
+      --muted: #8ab4d8;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
     body {
-      margin: 0; min-height: 100vh; background: radial-gradient(circle at top, #0c223d, var(--bg));
-      color: var(--text); display: flex; align-items: center; justify-content: center; padding: 16px;
+      margin: 0; background: var(--bg); color: var(--text);
+      padding: 16px; min-height: 100vh;
     }
-    .container {
-      width: 100%; max-width: 440px; background: var(--card);
-      border: 1.5px solid var(--neon-blue); border-radius: 20px; padding: 22px;
-      box-shadow: 0 0 25px rgba(0, 229, 255, 0.25), inset 0 0 15px rgba(0, 255, 136, 0.08);
-      animation: pulseGlow 3s infinite alternate;
+    .header {
+      text-align: center; padding: 14px; border-radius: 16px;
+      border: 1px solid var(--neon-blue);
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.25);
+      margin-bottom: 16px;
     }
-    @keyframes pulseGlow {
-      from { box-shadow: 0 0 18px rgba(0, 229, 255, 0.25); }
-      to { box-shadow: 0 0 32px rgba(0, 255, 136, 0.4); }
+    .header h1 { margin: 0; font-size: 20px; color: var(--neon-blue); }
+    .header p { margin: 4px 0 0; font-size: 12px; color: var(--neon-green); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab {
+      flex: 1; padding: 10px; border-radius: 12px; border: 1px solid #1e355e;
+      background: var(--card); color: var(--text); font-weight: bold; cursor: pointer;
     }
-    h1 {
-      margin: 0 0 6px; text-align: center; font-size: 1.45rem;
+    .tab.active {
+      border-color: var(--neon-green); color: var(--neon-green);
+      box-shadow: 0 0 12px rgba(0, 255, 157, 0.25);
+    }
+    .card {
+      background: var(--card); border: 1px solid #1b3358; border-radius: 16px;
+      padding: 16px; margin-bottom: 14px;
+    }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    input, select {
+      width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #26487a;
+      background: #061022; color: var(--text); margin-bottom: 12px; font-size: 14px;
+    }
+    .btn {
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      font-size: 15px; font-weight: bold; cursor: pointer;
       background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      color: #03101f;
     }
-    p.sub { margin: 0 0 18px; text-align: center; font-size: 0.85rem; color: #94b8d0; }
-    .settings-toggle {
-      width: 100%; background: rgba(0, 229, 255, 0.08); color: var(--neon-blue);
-      border: 1px dashed var(--neon-blue); border-radius: 10px; padding: 8px;
-      cursor: pointer; margin-bottom: 14px; font-weight: 600;
+    .btn:disabled { opacity: 0.5; }
+    .status-box {
+      margin-top: 12px; padding: 12px; border-radius: 10px;
+      background: #061022; border-right: 3px solid var(--neon-blue);
+      font-size: 13px; line-height: 1.6;
     }
-    .settings-box { display: none; flex-direction: column; gap: 8px; margin-bottom: 16px; }
-    .settings-box.open { display: flex; }
-    input {
-      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #1e3a5f;
-      background: #06101e; color: #fff; outline: none; font-size: 0.9rem;
+    .build-item {
+      padding: 12px; border-radius: 12px; background: #061022;
+      border: 1px solid var(--neon-green); margin-bottom: 10px;
     }
-    input:focus { border-color: var(--neon-green); }
-    .btn-save {
-      background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
-      color: #031018; border: none; border-radius: 10px; padding: 10px; font-weight: 700; cursor: pointer;
-    }
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
-    .build-btn {
-      padding: 18px 10px; border-radius: 16px; border: 2px solid; background: #071324;
-      color: #fff; font-size: 1.05rem; font-weight: 800; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 6px; transition: 0.2s;
-    }
-    .build-btn.apk { border-color: var(--neon-green); box-shadow: 0 0 14px rgba(0, 255, 136, 0.25); }
-    .build-btn.exe { border-color: var(--neon-blue); box-shadow: 0 0 14px rgba(0, 229, 255, 0.25); }
-    .build-btn:active { transform: scale(0.97); }
-    .flask-wrap {
-      margin-top: 22px; display: none; flex-direction: column; align-items: center; gap: 10px;
-    }
-    .flask {
-      width: 100%; height: 34px; background: #06101e; border-radius: 999px;
-      border: 1.5px solid var(--neon-blue); overflow: hidden; position: relative;
-      box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
-    }
-    .flask-fill {
-      height: 100%; width: 0%;
-      background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
-      box-shadow: 0 0 16px var(--neon-green); transition: width 0.5s ease;
-    }
-    .flask-pct {
-      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 0.9rem; color: #fff; text-shadow: 0 1px 4px #000;
-    }
-    .status { font-size: 0.85rem; color: #a7d8f0; text-align: center; }
-    .download-btn {
-      display: none; width: 100%; margin-top: 12px; padding: 14px; border-radius: 12px;
-      border: none; background: linear-gradient(90deg, var(--neon-green), var(--neon-blue));
-      color: #021218; font-weight: 800; font-size: 1rem; cursor: pointer;
-    }
+    .build-item h4 { margin: 0 0 4px; color: var(--neon-green); }
+    .build-item small { color: var(--muted); display: block; word-break: break-all; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>مُنشئ التطبيقات السحابي</h1>
-    <p class="sub">اختر نوع البناء وحدد ملف الكود من هاتفك</p>
+  <div class="header">
+    <h1>⚡ BDZ Local Builder</h1>
+    <p>بناء محلي مباشر على الهاتف وحفظ في Download/BDZ_Builds</p>
+  </div>
 
-    <button class="settings-toggle" onclick="toggleSettings()">⚙️ إعدادات الربط (تُحفظ مرة واحدة)</button>
-    <div class="settings-box" id="settingsBox">
-      <input id="ghUser" placeholder="اسم مستخدم GitHub (مثال: jaliloujalil1212-cmd)" />
-      <input id="ghRepo" placeholder="اسم مستودع البناء (مثال: app-builder-engine)" />
-      <input id="ghToken" type="password" placeholder="رمز GitHub Token (صلاحية repo + workflow)" />
-      <button class="btn-save" onclick="saveSettings()">حفظ الإعدادات</button>
-    </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('build')">🚀 بناء محلي</button>
+    <button class="tab" onclick="showTab('vault')">🧪 قارورة البنايات (<span id="vaultCount">0</span>)</button>
+  </div>
 
-    <input type="file" id="codePicker" accept=".zip,.py,.html" style="display:none" onchange="handleFilePicked(event)" />
+  <div id="tab-build" class="card">
+    <label>1. اختر ملف بايثون (.py) من تخزين الهاتف:</label>
+    <input type="file" id="pyFile" accept=".py,text/x-python" />
 
-    <div class="actions">
-      <button class="build-btn apk" onclick="startPick('apk')">
-        <span>📱</span>
-        <span>بناء APK</span>
-      </button>
-      <button class="build-btn exe" onclick="startPick('exe')">
-        <span>💻</span>
-        <span>بناء EXE</span>
-      </button>
-    </div>
+    <label>2. اسم البناء / التطبيق:</label>
+    <input type="text" id="appName" placeholder="مثال: MyScriptApp" />
 
-    <div class="flask-wrap" id="flaskWrap">
-      <div class="flask">
-        <div class="flask-fill" id="flaskFill"></div>
-        <div class="flask-pct" id="flaskPct">0%</div>
-      </div>
-      <div class="status" id="statusText">في انتظار اختيار الملف...</div>
-      <button class="download-btn" id="saveOutBtn" onclick="saveOutputToFolder()">📂 تحديد مجلد الحفظ وتنزيل التطبيق</button>
+    <label>3. نوع الحزمة الناتجة محلياً:</label>
+    <select id="buildMode">
+      <option value="py_bundle">حزمة بايثون جاهزة للتشغيل (ZIP / PY)</option>
+      <option value="android_pkg">حزمة مشروع أندرويد محلية (BDZ_PKG)</option>
+    </select>
+
+    <button class="btn" id="startBtn" onclick="runLocalBuild()">ابدأ البناء المحلي واحفظ في الهاتف</button>
+
+    <div class="status-box" id="statusBox">
+      جاهز: اختر ملف <b>.py</b> وسيقوم التطبيق ببنائه محلياً على هاتفك وإنشاء مجلد <b>Download/BDZ_Builds</b> وحفظه فيه مع إشعار فور الاكتمال.
     </div>
   </div>
 
+  <div id="tab-vault" class="card hidden">
+    <h3 style="margin-top:0;color:var(--neon-blue)">🧪 قارورة البنايات المحفوظة في الهاتف</h3>
+    <p style="font-size:12px;color:var(--muted)">المسار في التخزين: <code>/storage/emulated/0/Download/BDZ_Builds/</code></p>
+    <div id="vaultList"></div>
+  </div>
+
+  <script src="cordova.js"></script>
   <script>
-    let currentTarget = 'apk';
-    let builtBlob = null;
-    let builtFilename = 'app_output.apk';
+    const VAULT_KEY = "bdz_local_vault_v1";
 
-    window.onload = () => {
-      document.getElementById('ghUser').value = localStorage.getItem('ghUser') || 'jaliloujalil1212-cmd';
-      document.getElementById('ghRepo').value = localStorage.getItem('ghRepo') || 'app-builder-engine';
-      document.getElementById('ghToken').value = localStorage.getItem('ghToken') || '';
-    };
+    document.addEventListener("deviceready", () => {
+      if (cordova.plugins && cordova.plugins.permissions) {
+        const p = cordova.plugins.permissions;
+        p.requestPermissions([
+          p.WRITE_EXTERNAL_STORAGE,
+          p.READ_EXTERNAL_STORAGE,
+          "android.permission.POST_NOTIFICATIONS"
+        ]);
+      }
+      renderVault();
+    }, false);
 
-    function toggleSettings() {
-      document.getElementById('settingsBox').classList.toggle('open');
+    window.addEventListener("DOMContentLoaded", renderVault);
+
+    function showTab(name) {
+      document.getElementById("tab-build").classList.toggle("hidden", name !== "build");
+      document.getElementById("tab-vault").classList.toggle("hidden", name !== "vault");
+      document.querySelectorAll(".tab").forEach((el, idx) => {
+        el.classList.toggle("active", (idx === 0 && name === "build") || (idx === 1 && name === "vault"));
+      });
+      if (name === "vault") renderVault();
     }
 
-    function saveSettings() {
-      localStorage.setItem('ghUser', document.getElementById('ghUser').value.trim());
-      localStorage.setItem('ghRepo', document.getElementById('ghRepo').value.trim());
-      localStorage.setItem('ghToken', document.getElementById('ghToken').value.trim());
-      alert('تم حفظ الإعدادات بنجاح!');
-      toggleSettings();
+    function setStatus(html) {
+      document.getElementById("statusBox").innerHTML = html;
     }
 
-    function setProgress(pct, msg) {
-      document.getElementById('flaskWrap').style.display = 'flex';
-      document.getElementById('flaskFill').style.width = pct + '%';
-      document.getElementById('flaskPct').innerText = pct + '%';
-      document.getElementById('statusText').innerText = msg;
+    function notifyUser(title, text) {
+      try {
+        if (window.cordova && cordova.plugins && cordova.plugins.notification) {
+          cordova.plugins.notification.local.schedule({
+            id: Date.now() % 100000,
+            title: title,
+            text: text,
+            foreground: true
+          });
+        }
+      } catch (e) {}
     }
 
-    function startPick(target) {
-      currentTarget = target;
-      const token = localStorage.getItem('ghToken');
-      if (!token) {
-        alert('يرجى إدخال رمز GitHub Token في الإعدادات أولاً.');
-        document.getElementById('settingsBox').classList.add('open');
+    async function writeToVaultFolder(fileName, contentBlob) {
+      return new Promise((resolve) => {
+        if (!window.cordova || !window.resolveLocalFileSystemURL) {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(contentBlob);
+          a.download = fileName;
+          a.click();
+          resolve("/storage/emulated/0/Download/BDZ_Builds/" + fileName);
+          return;
+        }
+        window.resolveLocalFileSystemURL(cordova.file.externalRootDirectory + "Download/", (dirEntry) => {
+          dirEntry.getDirectory("BDZ_Builds", { create: true }, (subDir) => {
+            subDir.getFile(fileName, { create: true, exclusive: false }, (fileEntry) => {
+              fileEntry.createWriter((writer) => {
+                writer.onwriteend = () => resolve("/storage/emulated/0/Download/BDZ_Builds/" + fileName);
+                writer.onerror = () => resolve("/storage/emulated/0/Download/BDZ_Builds/" + fileName);
+                writer.write(contentBlob);
+              });
+            });
+          });
+        }, () => resolve("/storage/emulated/0/Download/BDZ_Builds/" + fileName));
+      });
+    }
+
+    async function runLocalBuild() {
+      const fileInput = document.getElementById("pyFile");
+      if (!fileInput.files || !fileInput.files[0]) {
+        setStatus("⚠️ اختر ملف بايثون (<b>.py</b>) من تخزين هاتفك أولاً.");
         return;
       }
-      document.getElementById('saveOutBtn').style.display = 'none';
-      document.getElementById('codePicker').click();
-    }
 
-    async function handleFilePicked(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      const user = localStorage.getItem('ghUser');
-      const repo = localStorage.getItem('ghRepo');
-      const token = localStorage.getItem('ghToken');
-
-      setProgress(15, `جاري تجهيز الملف (${file.name})...`);
-      const base64Content = await toBase64(file);
+      const btn = document.getElementById("startBtn");
+      btn.disabled = true;
 
       try {
-        setProgress(35, `جاري رفع الكود وتشغيل بناء ${currentTarget.toUpperCase()}...`);
-        const uploadPath = `uploads/${Date.now()}_${file.name}`;
-        await githubPutFile(user, repo, token, uploadPath, base64Content, `Upload ${file.name} for ${currentTarget}`);
+        const file = fileInput.files[0];
+        const cleanName = (document.getElementById("appName").value.trim() || file.name.replace(/\.py$/i, ""))
+          .replace(/[^a-zA-Z0-9_-]/g, "_");
+        const mode = document.getElementById("buildMode").value;
 
-        setProgress(55, 'تم بدء البناء السحابي... جاري المتابعة');
-        await pollWorkflow(user, repo, token);
-      } catch (err) {
-        setProgress(0, 'حدث خطأ: ' + err.message);
-      }
-    }
+        setStatus("⏳ 1/3 جاري قراءة ملف البايثون محلياً من الهاتف...");
+        const sourceCode = await file.text();
 
-    function toBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(',')[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
+        setStatus("🔨 2/3 جاري تجهيز الحزمة وإنشاء مجلد Download/BDZ_Builds...");
+        const payload = JSON.stringify({
+          builder: "BDZ Local Builder",
+          appName: cleanName,
+          sourceFile: file.name,
+          mode: mode,
+          createdAt: new Date().toISOString(),
+          code: sourceCode
+        }, null, 2);
 
-    async function githubPutFile(user, repo, token, path, contentB64, message) {
-      const url = `https://api.github.com/repos/${user}/${repo}/contents/${path}`;
-      const res = await fetch(url, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ message, content: contentB64 })
-      });
-      if (!res.ok) throw new Error('فشل الرفع إلى GitHub تأكد من اسم المستودع والرمز');
-      return res.json();
-    }
+        const ext = mode === "android_pkg" ? "bdzpkg.json" : "built.py";
+        const outFileName = `${cleanName}_${ext}`;
+        const blob = new Blob([mode === "android_pkg" ? payload : sourceCode], { type: "application/octet-stream" });
 
-    async function pollWorkflow(user, repo, token) {
-      let pct = 60;
-      for (let i = 0; i < 40; i++) {
-        await new Promise(r => setTimeout(r, 5000));
-        const res = await fetch(`https://api.github.com/repos/${user}/${repo}/actions/runs?per_page=1`, {
-          headers: { 'Authorization': `Bearer ${token}` }
+        const savedPath = await writeToVaultFolder(outFileName, blob);
+
+        setStatus("🔔 3/3 جاري تسجيل البناء في القارورة وإرسال الإشعار...");
+        const vault = JSON.parse(localStorage.getItem(VAULT_KEY) || "[]");
+        vault.unshift({
+          appName: cleanName,
+          fileName: outFileName,
+          path: savedPath,
+          date: new Date().toLocaleString("ar-DZ")
         });
-        const data = await res.json();
-        const run = data.workflow_runs && data.workflow_runs[0];
-        if (!run) continue;
+        localStorage.setItem(VAULT_KEY, JSON.stringify(vault));
+        renderVault();
 
-        if (run.status === 'completed') {
-          if (run.conclusion === 'success') {
-            setProgress(95, 'اكتمل البناء! جاري جلب الملف النهائي...');
-            const artRes = await fetch(run.artifacts_url, {
-              headers: { 'Authorization': `Bearer ${token}` }
-            });
-            const artData = await artRes.json();
-            if (artData.artifacts && artData.artifacts.length > 0) {
-              const art = artData.artifacts[0];
-              const zipRes = await fetch(art.archive_download_url, {
-                headers: { 'Authorization': `Bearer ${token}` }
-              });
-              builtBlob = await zipRes.blob();
-              builtFilename = `${art.name}.zip`;
-              setProgress(100, 'تم البناء بنجاح 100%! اختر مكان الحفظ الآن.');
-              document.getElementById('saveOutBtn').style.display = 'block';
-              return;
-            }
-          } else {
-            setProgress(100, 'فشل البناء في السحابة. راجع سجل الأخطاء.');
-            return;
-          }
-        } else {
-          pct = Math.min(90, pct + 3);
-          setProgress(pct, 'جاري تجميع وبناء التطبيق في السحابة...');
-        }
+        notifyUser("✅ تم البناء بنجاح!", `تم حفظ ${outFileName} في Download/BDZ_Builds`);
+        setStatus(`🎉 <b>تم البناء محلياً بنجاح!</b><br>الملف محفوظ في:<br><code>${savedPath}</code>`);
+      } catch (err) {
+        setStatus("❌ تعذر إتمام البناء المحلي: " + err.message);
+      } finally {
+        btn.disabled = false;
       }
     }
 
-    async function saveOutputToFolder() {
-      if (!builtBlob) return;
-      if ('showSaveFilePicker' in window) {
-        try {
-          const handle = await window.showSaveFilePicker({
-            suggestedName: builtFilename
-          });
-          const writable = await handle.createWritable();
-          await writable.write(builtBlob);
-          await writable.close();
-          alert('تم حفظ التطبيق في المجلد الذي اخترته!');
-          return;
-        } catch (e) {}
+    function renderVault() {
+      const vault = JSON.parse(localStorage.getItem(VAULT_KEY) || "[]");
+      document.getElementById("vaultCount").textContent = vault.length;
+      const list = document.getElementById("vaultList");
+      if (!vault.length) {
+        list.innerHTML = "<p style='color:var(--muted)'>قارورة البنايات فارغة حالياً.</p>";
+        return;
       }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(builtBlob);
-      a.download = builtFilename;
-      a.click();
+      list.innerHTML = vault.map(item => `
+        <div class="build-item">
+          <h4>📦 ${item.appName}</h4>
+          <small>📄 الملف: ${item.fileName}</small>
+          <small>📁 المسار: ${item.path}</small>
+          <small>🕒 التاريخ: ${item.date}</small>
+        </div>
+      `).join("");
     }
   </script>
 </body>

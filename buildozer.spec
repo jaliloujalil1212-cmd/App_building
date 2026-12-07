@@ -1,10 +1,10 @@
 [app]
 
 # (str) Title of your application
-title = BDZ App Builder
+title = Crimson Eye
 
 # (str) Package name
-package.name = bdzbuilder
+package.name = crimsoneye
 
 # (str) Package domain (needed for android/ios packaging)
 package.domain = org.bdz
@@ -28,19 +28,19 @@ requirements = python3,kivy
 orientation = portrait
 
 # (bool) Indicate if the application should be fullscreen or not
-fullscreen = 0
+fullscreen = 1
 
 # (string) Presplash background color (for android presplash)
-android.presplash_color = #070D17
-
-# (list) Permissions
-android.permissions = WRITE_EXTERNAL_STORAGE,READ_EXTERNAL_STORAGE
+android.presplash_color = #040204
 
 # (int) Target Android API, should be as high as possible.
 android.api = 33
 
 # (int) Minimum API your APK / AAB will support.
 android.minapi = 21
+
+# (str) Android NDK version to use
+android.ndk = 25.2.9519653
 
 # (bool) If True, then automatically accept SDK license agreements.
 android.accept_sdk_license = True

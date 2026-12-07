@@ -31,10 +31,10 @@ jobs:
             zlib1g-dev libncurses5-dev libncursesw5-dev \
             libffi-dev libssl-dev cmake libltdl-dev
 
-      - name: Install Buildozer, Cython and python-for-android
+      - name: Install Buildozer and Cython
         run: |
           python -m pip install --upgrade pip wheel setuptools
-          pip install cython==0.29.36 pythonforandroid buildozer
+          pip install cython==0.29.36 buildozer
 
       - name: Prepare Android SDK and NDK
         run: |

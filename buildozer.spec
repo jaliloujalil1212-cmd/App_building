@@ -1,67 +1,60 @@
-name: Build Crimson Eye APK
+[app]
 
-on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
+# (str) Title of your application
+title = Crimson Eye
 
-permissions:
-  contents: read
+# (str) Package name
+package.name = crimsoneye
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+# (str) Package domain (needed for android/ios packaging)
+package.domain = org.bdz
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+# (str) Source code where the main.py live
+source.dir = .
 
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
+# (list) Source files to include (let empty to include all the files)
+source.include_exts = py,png,jpg,kv,atlas,json
 
-      - name: Install system dependencies for Buildozer
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            git zip unzip openjdk-17-jdk wget \
-            python3-pip autoconf libtool pkg-config \
-            zlib1g-dev libncurses5-dev libncursesw5-dev \
-            libffi-dev libssl-dev cmake
+# (list) List of directory to exclude (let empty to exclude nothing)
+source.exclude_dirs = tests,bin,.github,app_builder,target_project
 
-      - name: Install Buildozer and Cython
-        run: |
-          python -m pip install --upgrade pip wheel setuptools
-          pip install cython==0.29.36 buildozer
+# (str) Application versioning (method 1)
+version = 1.0
 
-      - name: Prepare Android SDK and NDK
-        run: |
-          SDK_ROOT="/home/runner/.buildozer/android/platform/android-sdk"
-          mkdir -p "$SDK_ROOT/cmdline-tools" "$SDK_ROOT/tools/bin"
-          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdline-tools.zip
-          unzip -q /tmp/cmdline-tools.zip -d "$SDK_ROOT/cmdline-tools"
-          mv "$SDK_ROOT/cmdline-tools/cmdline-tools" "$SDK_ROOT/cmdline-tools/latest"
+# (list) Application requirements
+requirements = python3,kivy
 
-          ln -sf "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "$SDK_ROOT/tools/bin/sdkmanager"
-          ln -sf "$SDK_ROOT/cmdline-tools/latest/bin/avdmanager" "$SDK_ROOT/tools/bin/avdmanager"
+# (str) Supported orientation (one of landscape, sensorLandscape, portrait or all)
+orientation = portrait
 
-          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" \
-            "platform-tools" \
-            "platforms;android-33" \
-            "build-tools;33.0.2" \
-            "ndk;25.2.9519653"
+# (bool) Indicate if the application should be fullscreen or not
+fullscreen = 1
 
-      - name: Build Android APK
-        env:
-          BUILDOZER_WARN_ON_ROOT: "1"
-          ANDROIDNDK: "/home/runner/.buildozer/android/platform/android-sdk/ndk/25.2.9519653"
-        run: buildozer android debug
+# (string) Presplash background color (for android presplash)
+android.presplash_color = #040204
 
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: crimson-eye-apk
-          path: bin/*.apk
-          if-no-files-found: error
+# (int) Target Android API, should be as high as possible.
+android.api = 33
+
+# (int) Minimum API your APK / AAB will support.
+android.minapi = 21
+
+# (bool) If True, then automatically accept SDK license agreements.
+android.accept_sdk_license = True
+
+# (list) The Android archs to build for, choices: armeabi-v7a, arm64-v8a, x86, x86_64
+android.archs = arm64-v8a, armeabi-v7a
+
+# (bool) If True, then use debug signing instead of release signing
+android.debug_signing = True
+
+# (str) Build tools version to use (e.g. 30.0.3, 33.0.2)
+android.build_tools_version = 33.0.2
+
+[buildozer]
+
+# (int) Log level (0 = error only, 1 = info, 2 = debug (with command output))
+log_level = 2
+
+# (int) Display warning if buildozer is run as root (0 = no, 1 = yes)
+warn_on_root = 1

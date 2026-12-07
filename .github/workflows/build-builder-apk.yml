@@ -26,15 +26,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            git zip unzip openjdk-17-jdk wget \
+            git zip unzip openjdk-17-jdk wget curl \
             python3-pip autoconf libtool pkg-config \
             zlib1g-dev libncurses5-dev libncursesw5-dev \
-            libffi-dev libssl-dev cmake
+            libffi-dev libssl-dev cmake libltdl-dev
 
-      - name: Install Buildozer and Cython
+      - name: Install Buildozer, Cython and python-for-android
         run: |
           python -m pip install --upgrade pip wheel setuptools
-          pip install cython==0.29.36 buildozer
+          pip install cython==0.29.36 pythonforandroid buildozer
 
       - name: Prepare Android SDK and NDK
         run: |
@@ -56,8 +56,12 @@ jobs:
       - name: Build Android APK
         env:
           BUILDOZER_WARN_ON_ROOT: "1"
+          JAVA_HOME: "/usr/lib/jvm/temurin-17-jdk-amd64"
+          ANDROIDSDK: "/home/runner/.buildozer/android/platform/android-sdk"
           ANDROIDNDK: "/home/runner/.buildozer/android/platform/android-sdk/ndk/25.2.9519653"
-        run: buildozer android debug
+        run: |
+          rm -rf /home/runner/.buildozer/android/platform/android-ndk-r28c
+          buildozer android debug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

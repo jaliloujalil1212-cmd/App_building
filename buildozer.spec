@@ -39,9 +39,6 @@ android.api = 33
 # (int) Minimum API your APK / AAB will support.
 android.minapi = 21
 
-# (str) Android NDK version to use
-android.ndk = 25.2.9519653
-
 # (bool) If True, then automatically accept SDK license agreements.
 android.accept_sdk_license = True
 
